@@ -62,6 +62,12 @@ solve('sin(x) = 0', 'x', {
 
 All processing is implemented in TypeScript without using `eval()`.
 
+## Authorship
+
+The mathematical expression engine, including the tokenizer, parser, AST, evaluator, and the `calc` and `prepare` functions, was developed by the project author.
+
+**The `solve` function is the sole exception:** its implementation was generated using artificial intelligence and was not originally written by the author.
+
 ## License
 
 MIT

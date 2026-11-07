@@ -62,6 +62,12 @@ solve('sin(x) = 0', 'x', {
 
 Todo el procesamiento está implementado en TypeScript, sin utilizar `eval()`.
 
+## Autoría
+
+El motor de expresiones matemáticas, incluyendo el tokenizador, parser, AST, evaluador y las funciones `calc` y `prepare`, fue desarrollado por el autor del proyecto.
+
+**La función `solve` es la única excepción:** su implementación fue generada mediante inteligencia artificial y no corresponde a código desarrollado originalmente por el autor.
+
 ## Licencia
 
 MIT
