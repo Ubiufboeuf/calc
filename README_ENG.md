@@ -1,6 +1,6 @@
 # Zalk
 
-Mathematical expression engine developed in TypeScript. Supports complex expressions, variables, scientific functions, and numerical equation solving.
+Mathematical expression engine developed in TypeScript. Supports complex expressions, variables, scientific functions, and real equation and inequality solving.
 
 ## Installation
 
@@ -29,12 +29,15 @@ calc('2PI * r', { r: 5 })       // '31.41592653589793'
 const expr = prepare('sqrt(pow(x, 2) + pow(y, 2))')
 expr.evaluate({ x: 3, y: 4 })  // '5'
 
-// Numerical equation solving
-solve('2x = 5', 'x')           // ['2.5']
-solve('pow(x, 2) = 4', 'x')    // ['-2', '2']
-solve('x(2x + 1) = 10', 'x')   // ['-2.5', '2']
+// Equation and inequality solving
+solve('2x = 5', 'x')            // ['2.5']
+solve('pow(x, 2) = 4', 'x')     // ['-2', '2']
+solve('x(2x + 1) = 10', 'x')    // ['-2.5', '2']
+solve('2x > 6', 'x')            // ['(3, ∞)']
+solve('-2x <= 6', 'x')          // ['[-3, ∞)']
+solve('pow(x, 2) >= 4', 'x')    // ['(-∞, -2]', '[2, ∞)']
 
-// Root finding with custom options
+// Solving with custom options
 solve('sin(x) = 0', 'x', {
   min: -20,
   max: 20,
@@ -49,12 +52,14 @@ solve('sin(x) = 0', 'x', {
 - Scientific functions, variables, and mathematical constants.
 - Implicit multiplication and contextual percentages.
 - `prepare` function for optimizing repeated evaluations.
-- `solve` function for finding real roots, including multiple solutions.
+- `solve` function for solving real equations and inequalities.
 - Configurable search interval, sampling, and tolerance.
 - Custom tokenizer, parser, AST, and evaluator.
 - No runtime dependencies.
 
-**Note:** `solve` uses numerical methods and does not guarantee finding all roots of general functions. Results are subject to JavaScript's numerical precision.
+`solve` returns equation roots or inequality solution intervals as `string[]`. It supports `=`, `>`, `<`, `>=`, `<=`, `≥`, and `≤`, without chained comparisons.
+
+**Note:** `solve` uses numerical methods and is subject to JavaScript’s numerical precision. For general functions, it does not guarantee finding all solutions. For recognized polynomial and rational inequalities, it considers the entire real line unless bounds are specified; otherwise, it uses the search domain (default: `[-100, 100]`).
 
 ## How It Works
 

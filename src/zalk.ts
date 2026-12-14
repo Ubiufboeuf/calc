@@ -6,6 +6,7 @@ import { functions } from './lib'
 import type { ExternalVars, Vars, Node } from './types'
 import { tokenize } from './tokenize'
 import { findRoots, type RootSearchOptions } from './find-roots'
+import { findInequality, type InequalityOperator } from './find-inequalities'
 
 export function calc (operation: string, externalVars: ExternalVars = {}): string {
   if (!operation) return ''
@@ -52,7 +53,7 @@ export function prepare (operation: string) {
 }
 
 /**
- * Encuentra raíces reales. Para polinomios de grado <= 12 busca todas las
+ * Encuentra raíces reales de ecuaciones o intervalos de inecuaciones. Para polinomios de grado <= 12 busca todas las
  * raíces reales distintas; para otras funciones busca raíces numéricamente
  * dentro del intervalo indicado (sin garantía de encontrarlas todas).
  */
@@ -61,11 +62,25 @@ export function solve(
   variable: string,
   options: RootSearchOptions = {}
 ): string[] {
-  const parts = equation.split('=')
-  if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return []
+  const parts = equation.replace(/≤/g, '<=').replace(/≥/g, '>=').split(/(<=|>=|=|<|>)/)
+  if (parts.length !== 3 || !parts[0].trim() || !parts[2].trim()) return []
 
-  const leftAST = parser(tokenize(preprocess(parts[0].trim()), Object.keys(functions)))
-  const rightAST = parser(tokenize(preprocess(parts[1].trim()), Object.keys(functions)))
+  const [left, operator, right] = parts
+  const leftTokens = tokenize(preprocess(left.trim()), Object.keys(functions))
+  const rightTokens = tokenize(preprocess(right.trim()), Object.keys(functions))
+
+  if (operator !== '=') {
+    // evaluate trata variables inexistentes como cadenas vacías; eso no es válido al resolver.
+    for (const token of [...leftTokens, ...rightTokens]) {
+      if (/^[a-zA-Z_]\w*$/.test(token) && token !== variable &&
+          !Object.hasOwn(DEFAULT_VARS, token) && !Object.hasOwn(functions, token)) {
+        throw new ReferenceError(`Variable desconocida: ${token}`)
+      }
+    }
+  }
+
+  const leftAST = parser(leftTokens)
+  const rightAST = parser(rightTokens)
 
   const difference: Node = {
     type: 'symbol',
@@ -74,5 +89,6 @@ export function solve(
     rightNode: rightAST
   }
 
-  return findRoots(difference, variable, options)
+  if (operator === '=') return findRoots(difference, variable, options)
+  return findInequality(difference, variable, operator as InequalityOperator, options)
 }
